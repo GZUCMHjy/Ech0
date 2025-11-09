@@ -19,6 +19,9 @@ RUN pnpm run build --mode production
 
 # =================== 后端构建阶段 ===================
 FROM golang:1.25.1-alpine AS backend-builder
+# 如若构建太慢，可以打开注释
+#RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+#RUN go env -w GOPROXY=https://goproxy.io,direct
 
 # 安装必要的工具
 RUN apk add --no-cache git ca-certificates tzdata gcc musl-dev
@@ -46,6 +49,8 @@ RUN CGO_ENABLED=1 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
 
 # =================== 最终镜像 ===================
 FROM alpine:latest
+# 如若构建太慢，可以打开注释
+#RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 
 WORKDIR /app
 ENV TZ=Asia/Shanghai
